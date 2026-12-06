@@ -127,17 +127,17 @@ class RegrssionAnalysis:
          print(f"   - F-критерий Фишера: {sig['F_rasch']:.2f} (F_крит=4.84)")
         
     def plot(self):
-        """Построение графика регрессии."""
         y_pred = self.a0 + self.a1 * self.x
         plt.figure(figsize=(8, 5))
         plt.scatter(self.x, self.y, color='red', label='Опытные данные')
         plt.plot(self.x, y_pred, color='blue', label=f'Линия регрессии\ny={self.a0:.2f}+({self.a1:.2f})x')
         plt.title('Линейная регрессия (Вариант 3)')
-        plt.xlabel('X')
-        plt.ylabel('Y')
+        plt.xlabel('X (Независимая переменная)')
+        plt.ylabel('Y (Зависимая переменная)')
         plt.legend()
         plt.grid(True)
         plt.show()
+
 
 
 class Interpolation:
@@ -198,14 +198,16 @@ class Interpolation:
         """Вывод отчета по интерполяции."""
         print("ЧАСТЬ 2. ИНТЕРПОЛЯЦИЯ (Вариант 15: T = 208 C)")
         print(f"Ищем значение Q при T = {x_target} °C")
-       
+        
+        # Вызываем методы, чтобы они посчитали И построили таблицу
         res_newton = self.InterpolitionNewton(x_target)
         self.print_diff_table()
-        
         res_lagrange = self.InterplationLagrange(x_target)
-        print(f"Результат по методу Лагранжа: Q = {self.InterplationLagrange(res_lagrange):.4f} кДж/кг")
-        print(f"Результат по методу Ньютона:  Q = {self.InterpolitionNewton(res_newton):.4f} кДж/кг")
-
+        
+        # ПРОСТО ВЫВОДИМ ПЕРЕМЕННЫЕ
+        print(f"\nРезультат по методу Лагранжа: Q = {res_lagrange:.4f} кДж/кг")
+        print(f"Результат по методу Ньютона:  Q = {res_newton:.4f} кДж/кг")
+        print("\n(Значения совпадают, так как оба метода дают один и тот же полином)")
 
 
 
@@ -213,7 +215,7 @@ class Interpolation:
 
     def print_diff_table(self):
        """Таблица разделенных разностей."""
-       print("\n--- ТАБЛИЦА РАЗДЕЛЕННЫХ РАЗНОСТЕЙ ---")
+       print("\n --- ТАБЛИЦА РАЗДЕЛЕННЫХ РАЗНОСТЕЙ ---\n ")
        n = len(self.x)
        
        # Формируем заголовок
@@ -238,7 +240,7 @@ class Interpolation:
         
         
         
-# =================================Start================================================
+# ================================= Start ================================================
 
 if __name__ == "__main__":
    
@@ -246,12 +248,12 @@ if __name__ == "__main__":
     
     x_reg = [5.85, 5.70, 5.52, 5.36, 5.19, 5.03, 4.86, 4.84, 4.83, 4.81, 4.79, 4.78, 4.76]
     y_reg = [-44.2, -44.6, -44.7, -44.8, -45.0, -45.2, -45.4, -45.5, -45.6, -45.8, -45.9, -46.0, -46.2]
-    
+
     # Работа с регрессией
     reg_model = RegrssionAnalysis(x_reg, y_reg)
     reg_model.fit()
     reg_model.print_report()
-    # reg_model.plot()
+    reg_model.plot()
     
     # Задание 2 Вариант 15
     
