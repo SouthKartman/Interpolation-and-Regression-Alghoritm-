@@ -3,6 +3,7 @@ import math
 import matplotlib.pyplot as plt
 from scipy.integrate import quad
 
+# Вычисление площади функции
 
 class BaseIntegration:
     """Методы вычислений интеграла + print"""
@@ -125,13 +126,6 @@ class Task2_Integration(BaseIntegration):
             F = lambda x: 0.25 * x**2 + (x**2 / 2) * math.log10(x) - x**2 / (4 * math.log(10))
             return F(self.b) - F(self.a)
 
-
-    
-    
-    
-    
-    
-    
     
 
 if __name__ == "__main__":
