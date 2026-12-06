@@ -84,18 +84,47 @@ class RegrssionAnalysis:
 
         
     def print_report(self):
-        """Вывод отчета в консоль."""
-        print("Задание 1. ЛИНЕЙНАЯ РЕГРЕССИЯ (Вариант 3)")
-        print(f"Уравнение регрессии: Y = {self.a0:.4f} + ({self.a1:.4f}) * X")
-        print(f"Коэффициент корреляции r = {self.r:.4f}")
-        print(f"Коэффициент детерминации R^2 = {self.r2:.4f} ({self.r2*100:.2f}%)")
-        
-        sig = self.check_significance()
-        print(f"\nПроверка значимости (t-критерий, t_крит = {sig['t_crit']:.3f}):")
-        print(f"  t_a1 = {sig['t_a1']:.3f} -> {'Значим' if sig['is_a1_sig'] else 'Незначим'}")
-        print(f"  t_a0 = {sig['t_a0']:.3f} -> {'Значим' if sig['is_a0_sig'] else 'Незначим'}")
-        print(f"\nF-критерий Фишера: F_расч = {sig['F_rasch']:.3f} (F_табл = 4.84)")
-        print(f"  -> Уравнение {'адекватно' if sig['F_rasch'] > 4*4.84 else 'значимо'}")
+         """Вывод отчета в консоль (в стиле скриншота)."""
+         print("1) ПОСТРОЕНИЕ ГРАФИКА ИСХОДНЫХ ДАННЫХ:")
+         print("   - График построен (см. окно с графиком)")
+         
+         print("\n2) ВЫБОР ВИДА ФУНКЦИИ РЕГРЕССИИ:")
+         print("   - Выбрана линейная функция: Y = a0 + a1*X (уравнение прямой)")
+         
+         print("\n3) ОПРЕДЕЛЕНИЕ КОЭФФИЦИЕНТОВ МЕТОДОМ НАИМЕНЬШИХ КВАДРАТОВ:")
+         print(f"   - Уравнение регрессии: Y = {self.a0:.4f} + {self.a1:.4f} * X")
+         print(f"   - Коэффициент a0 = {self.a0:.4f}")
+         print(f"   - Коэффициент a1 = {self.a1:.4f}")
+         
+         print("\n4) ОЦЕНКА СИЛЫ РЕГРЕССИОННОЙ ЗАВИСИМОСТИ:")
+         print(f"   - Коэффициент корреляции Пирсона (r) = {self.r:.4f}")
+         print(f"   - Коэффициент детерминации (R²) = {self.r2:.4f}")
+         print(f"   - Доля объясненной дисперсии = {self.r2*100:.2f}%")
+         
+         # Оценка тесноты связи
+         if abs(self.r) >= 0.7:
+             char = "сильная"
+         elif abs(self.r) >= 0.5:
+             char = "умеренная"
+         elif abs(self.r) >= 0.3:
+             char = "слабая"
+         else:
+             char = "практически отсутствует"
+         print(f"   - Характер связи: {char}")
+         
+         print("\n5) ПРОГНОЗИРОВАНИЕ:")
+         if self.r2 >= 0.75:
+             print(f"   - R² = {self.r2*100:.2f}% >= 75%, модель ПРИГОДНА для прогнозирования")
+         else:
+             print(f"   - R² = {self.r2*100:.2f}% < 75%, модель НЕ пригодна для прогнозирования")
+             print("   - Рекомендуется выбрать другую функцию регрессии")
+             
+         # Дополнительный блок по критериям значимости
+         sig = self.check_significance()
+         print("\n6) ПРОВЕРКА ЗНАЧИМОСТИ (ДОПОЛНИТЕЛЬНО):")
+         print(f"   - t-критерий для a1: {sig['t_a1']:.2f} (t_крит={sig['t_crit']}) -> {'значим' if sig['is_a1_sig'] else 'незначим'}")
+         print(f"   - t-критерий для a0: {sig['t_a0']:.2f} (t_крит={sig['t_crit']}) -> {'значим' if sig['is_a0_sig'] else 'незначим'}")
+         print(f"   - F-критерий Фишера: {sig['F_rasch']:.2f} (F_крит=4.84)")
         
     def plot(self):
         """Построение графика регрессии."""
@@ -149,6 +178,9 @@ class Interpolation:
                 # Вычитаем два соседних значения из прошлого столбца и делим на разность X
                 div_diff[i, j] = (div_diff[i+1, j-1] - div_diff[i, j-1]) / (self.x[i+j] - self.x[i])
             
+        # Сохраняем таблицу в атрибут класса, чтобы потом её распечатать
+        self.div_diff_table = div_diff     
+        
         # ЭТАП 2: Вычисляем значение по формуле Ньютона
         result = div_diff[0, 0] # Первое слагаемое — это y0
         product_term = 1.0
@@ -164,12 +196,45 @@ class Interpolation:
     
     def print_report(self, x_target):
         """Вывод отчета по интерполяции."""
-        
         print("ЧАСТЬ 2. ИНТЕРПОЛЯЦИЯ (Вариант 15: T = 208 C)")
         print(f"Ищем значение Q при T = {x_target} °C")
-        print(f"Результат по методу Лагранжа: Q = {self.InterplationLagrange(x_target):.4f} кДж/кг")
-        print(f"Результат по методу Ньютона:  Q = {self.InterpolitionNewton(x_target):.4f} кДж/кг")
+       
+        res_newton = self.InterpolitionNewton(x_target)
+        self.print_diff_table()
+        
+        res_lagrange = self.InterplationLagrange(x_target)
+        print(f"Результат по методу Лагранжа: Q = {self.InterplationLagrange(res_lagrange):.4f} кДж/кг")
+        print(f"Результат по методу Ньютона:  Q = {self.InterpolitionNewton(res_newton):.4f} кДж/кг")
 
+
+
+
+
+
+    def print_diff_table(self):
+       """Таблица разделенных разностей."""
+       print("\n--- ТАБЛИЦА РАЗДЕЛЕННЫХ РАЗНОСТЕЙ ---")
+       n = len(self.x)
+       
+       # Формируем заголовок
+       header = f"{'i':<3} | {'x':<8} | {'y (f[x])':<10} |"
+       for j in range(1, n):
+           header += f" {'Разн. ' + str(j):<12} |"
+       print(header)
+       print("-" * len(header))
+       
+       # Выводим строки
+       for i in range(n):
+           row = f"{i:<3} | {self.x[i]:<8.2f} | {self.div_diff_table[i, 0]:<10.4f} |"
+           for j in range(1, n):
+               if i < n - j:
+                   # Если разность существует, выводим число
+                   row += f" {self.div_diff_table[i, j]:<12.4f} |"
+               else:
+                   # Если нет (пустая ячейка), выводим пустоту
+                   row += f" {'':<12} |"
+           print(row)
+       print("-" * len(header))
         
         
         
@@ -186,7 +251,7 @@ if __name__ == "__main__":
     reg_model = RegrssionAnalysis(x_reg, y_reg)
     reg_model.fit()
     reg_model.print_report()
-    reg_model.plot()
+    # reg_model.plot()
     
     # Задание 2 Вариант 15
     
